@@ -53,7 +53,7 @@ public final class ConnectivityHooks {
                             }
                         }
                     });
-                    if (method.getName().equals("networkCapabilitiesRestrictedForCallerPermissions")) protectedRecipients = true;
+                    if (ConnectivitySignatures.protectsRecipients(method)) protectedRecipients = true;
                     coverage.add(type.getName() + "." + method.getName() + "(recipient UID)");
                 } catch (Throwable failure) { error("install " + name, failure); }
             }

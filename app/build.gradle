@@ -9,8 +9,8 @@ android {
         applicationId 'io.github.fakegeo'
         minSdk 29
         targetSdk 35
-        versionCode 17
-        versionName '0.3.9'
+        versionCode 18
+        versionName '0.3.10'
         testInstrumentationRunner 'io.github.fakegeo.motion.MotionInstrumentation'
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }

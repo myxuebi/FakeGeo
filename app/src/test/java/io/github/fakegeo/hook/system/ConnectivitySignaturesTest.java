@@ -12,6 +12,14 @@ public class ConnectivitySignaturesTest {
     private static class Mainline36 {
         NetworkCapabilities createWithLocationInfoSanitizedIfNecessaryWhenParceled(NetworkCapabilities nc, boolean include, int pid, int uid, String pkg, String tag) { return nc; }
     }
+    private static class Mainline37 {
+        NetworkCapabilities createWithSensitiveInfoSanitizedIfNecessaryWhenParceled(NetworkCapabilities nc, boolean include, int pid, int uid, String pkg, String tag) { return nc; }
+    }
+    private static class UnknownMainline37 {
+        NetworkCapabilities createWithSensitiveInfoSanitizedIfNecessaryWhenParceled(NetworkCapabilities nc, boolean include, int uid, String pkg, String tag) { return nc; }
+        NetworkCapabilities createWithSensitiveInfoSanitizedIfNecessaryWhenParceled(NetworkCapabilities nc, boolean include, int uid, String pkg, int pid, String tag) { return nc; }
+        Object createWithSensitiveInfoSanitizedIfNecessaryWhenParceled(NetworkCapabilities nc, boolean include, int pid, int uid, String pkg, String tag) { return nc; }
+    }
     private static class UnknownVendor {
         NetworkCapabilities networkCapabilitiesRestrictedForCallerPermissions(NetworkCapabilities nc, int uid, int pid, String reason) { return nc; }
         Object maybeSanitizeLocationInfoForCaller(NetworkCapabilities nc, int uid, String pkg) { return nc; }
@@ -28,5 +36,22 @@ public class ConnectivitySignaturesTest {
     @Test public void unknownSignaturesAndWrongReturnTypesCannotSelectAnArbitraryIntegerAsUid() {
         for (Method method : UnknownVendor.class.getDeclaredMethods())
             assertEquals(-1, ConnectivitySignatures.recipientUidIndex(method));
+    }
+    @Test public void android17UsesTheExplicitRecipientUidForBinderCallsAndHandlerCallbacks() {
+        Method method=Mainline37.class.getDeclaredMethods()[0];
+        assertEquals(3,ConnectivitySignatures.recipientUidIndex(method));
+        Object[] callback={null,true,1000,10275,"com.example.recipient",null};
+        assertTrue(CallerPolicy.application((Integer)callback[ConnectivitySignatures.recipientUidIndex(method)]));
+        callback[2]=10275;callback[3]=1000;
+        assertFalse(CallerPolicy.application((Integer)callback[ConnectivitySignatures.recipientUidIndex(method)]));
+    }
+    @Test public void android17RenamedFullPermissionFilterCanSatisfyProtectionWithoutTheRemovedMethod() {
+        assertTrue(ConnectivitySignatures.protectsRecipients(Mainline37.class.getDeclaredMethods()[0]));
+        assertTrue(ConnectivitySignatures.protectsRecipients(Aosp29.class.getDeclaredMethods()[0]));
+        assertFalse(ConnectivitySignatures.protectsRecipients(Mainline36.class.getDeclaredMethods()[0]));
+        for(Method method:UnknownMainline37.class.getDeclaredMethods()) {
+            assertEquals(-1,ConnectivitySignatures.recipientUidIndex(method));
+            assertFalse(ConnectivitySignatures.protectsRecipients(method));
+        }
     }
 }

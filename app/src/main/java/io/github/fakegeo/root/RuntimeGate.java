@@ -18,7 +18,7 @@ public final class RuntimeGate {
     }
     public static void requireWifiConnectivity(JSONObject status) {
         if (!status.optBoolean("wifiConnectivityProtected"))
-            throw new IllegalStateException("系统 Wi-Fi 网络能力保护尚未加载。请保持禁用并重启手机，检查新的系统 Hook 上报。");
+            throw new IllegalStateException("系统 Wi-Fi 网络能力保护未加载，可能是系统接口不兼容。请保持禁用，更新适配版本并重启手机，再检测系统 Hook 状态。");
     }
     public static void requireRealGps(JSONObject status) {
         if(!status.optBoolean("realGpsCaptureSupported"))

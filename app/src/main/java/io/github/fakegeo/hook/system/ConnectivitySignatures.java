@@ -15,8 +15,18 @@ public final class ConnectivitySignatures {
                 && (args.length == 5 || args.length == 6) && args[1] == boolean.class
                 && args[2] == int.class && args[3] == int.class && args[4] == String.class
                 && (args.length == 5 || args[5] == String.class)) return 3;
+        // Android 17 merges recipient permission filtering into the renamed sensitive-info path.
+        // Verified on-device: (capabilities, includeSensitiveInfo, pid, uid, package, attribution).
+        if (method.getName().equals("createWithSensitiveInfoSanitizedIfNecessaryWhenParceled")
+                && args.length == 6 && args[1] == boolean.class && args[2] == int.class
+                && args[3] == int.class && args[4] == String.class && args[5] == String.class) return 3;
         if (method.getName().equals("maybeSanitizeLocationInfoForCaller")
                 && args.length == 3 && args[1] == int.class && args[2] == String.class) return 1;
         return -1;
+    }
+    public static boolean protectsRecipients(Method method) {
+        return recipientUidIndex(method) >= 0
+                && (method.getName().equals("networkCapabilitiesRestrictedForCallerPermissions")
+                || method.getName().equals("createWithSensitiveInfoSanitizedIfNecessaryWhenParceled"));
     }
 }
